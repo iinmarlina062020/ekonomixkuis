@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis Interaktif Ekonomi Kelas X: Kegiatan Ekonomi</title>
+    <style>
+        /* ==================================== */
+        /* CSS: Gaya Aplikasi Kuis */
+        /* ==================================== */
+
+        :root {
+            --primary-color: #FFC107; /* Kuning (Amber) */
+            --secondary-color: #FFFFFF; /* Putih */
+            --text-color: #333333;
+            --light-grey: #f0f0f0;
+            --correct-color: #4CAF50; /* Hijau */
+            --incorrect-color: #F44336; /* Merah */
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            --transition-speed: 0.3s;
+        }
+
+        /* Gaya Body dan Font */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--light-grey);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        /* Kontainer Utama Kuis */
+        .quiz-container {
+            width: 100%;
+            max-width: 768px;
+            background: var(--secondary-color);
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            padding: 30px;
+            box-sizing: border-box;
+            transition: all var(--transition-speed) ease-in-out;
+        }
+
+        /* Header (Judul dan Indikator Soal) */
+        h1 {
+            color: var(--primary-color);
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 10px;
+        }
+
+        .question-indicator {
+            text-align: center;
+            margin-bottom: 25px;
+            font-size: 1.1em;
+            font-weight: 600;
+            color: #666;
+        }
+
+        /* Card Soal */
+        .question-card {
+            background-color: var(--secondary-color);
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            margin-bottom: 25px;
+            transition: opacity var(--transition-speed) ease-in-out, transform var(--transition-speed) ease-in-out;
+        }
+
+        /* Animasi Transisi (Opacity untuk Fading) */
+        .fade-out {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        .fade-in {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Gaya Pertanyaan */
+        .question-text {
+            font-size: 1.3em;
+            font-weight: 500;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        /* Opsi Jawaban (Radio Button Custom) */
+        .options-container label {
+            display: block;
+            padding: 15px;
+            margin-bottom: 10px;
+            background-color: var(--light-grey);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color var(--transition-speed), transform 0.1s;
+            border: 1px solid #ddd;
+        }
+
+        .options-container label:hover {
+            background-color: #ffe8a1; /* Kuning lebih muda saat hover */
+        }
+
+        /* Menyembunyikan radio button bawaan */
+        .options-container input[type="radio"] {
+            display: none;
+        }
+
+        /* Gaya saat Opsi Terpilih */
+        .options-container input[type="radio"]:checked + label {
+            background-color: var(--primary-color);
+            color: var(--text-color);
+            font-weight: 600;
+            border: 1px solid var(--primary-color);
+            transform: scale(1.02);
+        }
+
+        /* Kontainer Tombol Navigasi */
+        .navigation-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+
+        /* Gaya Tombol */
+        .btn {
+            padding: 12px 25px;
+            font-size: 1em;
+            font-weight: 600;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color var(--transition-speed), transform 0.1s, opacity var(--transition-speed);
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: var(--text-color);
+        }
+
+        .btn-primary:hover {
+            background-color: #FFB300; /* Kuning lebih gelap */
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background-color: #CCCCCC;
+            color: var(--text-color);
+        }
+
+        .btn-secondary:hover {
+            background-color: #B0B0B0;
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Layar Hasil Akhir */
+        #result-screen {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        #result-screen h2 {
+            color: var(--primary-color);
+            font-size: 2.2em;
+            margin-bottom: 15px;
+        }
+
+        #score-display {
+            font-size: 3em;
+            font-weight: 700;
+            color: var(--text-color);
+            margin-top: 10px;
+        }
+
+        #score-comment {
+            font-size: 1.2em;
+            margin-top: 20px;
+            color: #555;
+        }
+
+        /* Responsif untuk layar kecil */
+        @media (max-width: 600px) {
+            .quiz-container {
+                padding: 20px;
+                margin: 10px;
+            }
+
+            .navigation-buttons {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .btn {
+                width: 100%;
+                padding: 15px;
+            }
+
+            h1 {
+                font-size: 1.5em;
+            }
+
+            .question-text {
+                font-size: 1.1em;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="quiz-container">
+        <div id="quiz-screen">
+            <h1>Kuis Ekonomi Kelas X: Kegiatan Ekonomi</h1>
+            <p class="question-indicator"><span id="current-q-index">1</span> dari <span id="total-q-count">25</span></p>
+
+            <div id="question-card" class="question-card fade-in">
+                <p id="question-text" class="question-text">Memuat pertanyaan...</p>
+                
+                <div id="options-container" class="options-container">
+                    </div>
+            </div>
+            
+            <div class="navigation-buttons">
+                <button id="prev-btn" class="btn btn-secondary" disabled>← Sebelumnya</button>
+                <button id="next-btn" class="btn btn-primary" onclick="nextQuestion()">Selanjutnya →</button>
+            </div>
+        </div>
+
+        <div id="result-screen" style="display: none;">
+            <h2>Hasil Kuis Anda</h2>
+            <p id="score-comment">Anda telah menyelesaikan kuis dengan hasil:</p>
+            <div id="score-display">0 / 25</div>
+        </div>
+    </div>
+
+    <script>
+        /* ==================================== */
+        /* JAVASCRIPT: Logika Kuis */
+        /* ==================================== */
+
+        // 1. DATA SOAL
+        const quizData = [
+            {
+                question: "Segala tindakan yang dilakukan manusia untuk memenuhi kebutuhan hidupnya disebut...",
+                options: ["A. Kegiatan Sosial", "B. Kegiatan Ekonomi", "C. Kegiatan Produksi", "D. Kegiatan Konsumsi"],
+                answer: "B. Kegiatan Ekonomi"
+            },
+            {
+                question: "Inti dari masalah ekonomi adalah...",
+                options: ["A. Kebutuhan tidak terbatas, alat pemuas terbatas", "B. Sumber daya alam melimpah, kebutuhan terbatas", "C. Keinginan manusia tidak terbatas, sumber daya manusia terbatas", "D. Harga barang dan jasa terus meningkat"],
+                answer: "A. Kebutuhan tidak terbatas, alat pemuas terbatas"
+            },
+            {
+                question: "Tahapan dalam kegiatan ekonomi yang menciptakan atau menambah nilai guna barang dan jasa disebut...",
+                options: ["A. Distribusi", "B. Konsumsi", "C. Produksi", "D. Investasi"],
+                answer: "C. Produksi"
+            },
+            {
+                question: "Pihak yang melakukan kegiatan produksi disebut sebagai...",
+                options: ["A. Konsumen", "B. Distributor", "C. Pemerintah", "D. Produsen"],
+                answer: "D. Produsen"
+            },
+            {
+                question: "Kegiatan menyalurkan barang dan jasa dari produsen ke konsumen disebut...",
+                options: ["A. Produksi", "B. Konsumsi", "C. Distribusi", "D. Transaksi"],
+                answer: "C. Distribusi"
+            },
+            {
+                question: "Berikut ini adalah contoh kegiatan konsumsi, KECUALI...",
+                options: ["A. Seorang siswa membeli buku pelajaran", "B. Sebuah pabrik membeli mesin baru", "C. Ibu memasak nasi untuk keluarga", "D. Ayah membeli baju seragam kantor"],
+                answer: "B. Sebuah pabrik membeli mesin baru"
+            },
+            {
+                question: "Faktor-faktor yang mempengaruhi permintaan barang dan jasa, KECUALI...",
+                options: ["A. Harga barang itu sendiri", "B. Tingkat teknologi produksi", "C. Pendapatan konsumen", "D. Selera konsumen"],
+                answer: "B. Tingkat teknologi produksi"
+            },
+            {
+                question: "Balas jasa yang diterima oleh rumah tangga keluarga (konsumen) atas penyerahan faktor produksi berupa tenaga kerja adalah...",
+                options: ["A. Sewa", "B. Bunga", "C. Upah/Gaji", "D. Laba"],
+                answer: "C. Upah/Gaji"
+            },
+            {
+                question: "Dalam circular flow diagram dua sektor, interaksi antara Rumah Tangga Konsumsi (RTK) dan Rumah Tangga Produksi (RTP) terjadi di pasar...",
+                options: ["A. Pasar Modal dan Pasar Uang", "B. Pasar Barang/Jasa dan Pasar Input", "C. Pasar Ekspor dan Pasar Impor", "D. Pasar Valuta Asing"],
+                answer: "B. Pasar Barang/Jasa dan Pasar Input"
+            },
+            {
+                question: "Tujuan utama kegiatan distribusi secara umum adalah...",
+                options: ["A. Mendapatkan laba sebesar-besarnya", "B. Memperluas jaringan bisnis ke luar negeri", "C. Memastikan ketersediaan barang di tangan konsumen pada waktu dan tempat yang tepat", "D. Mengurangi biaya produksi total"],
+                answer: "C. Memastikan ketersediaan barang di tangan konsumen pada waktu dan tempat yang tepat"
+            },
+            {
+                question: "Kegiatan ekonomi yang bertujuan mengurangi atau menghabiskan nilai guna barang dan jasa adalah...",
+                options: ["A. Produksi", "B. Distribusi", "C. Konsumsi", "D. Investasi"],
+                answer: "C. Konsumsi"
+            },
+            {
+                question: "Motif ekonomi yang mendorong seseorang untuk bekerja keras agar dapat hidup layak disebut motif...",
+                options: ["A. Sosial", "B. Non-ekonomi", "C. Mencari keuntungan", "D. Memenuhi kebutuhan"],
+                answer: "D. Memenuhi kebutuhan"
+            },
+            {
+                question: "Contoh faktor produksi alam adalah...",
+                options: ["A. Modal uang dan mesin", "B. Tenaga kerja terampil dan manajerial", "C. Tanah, air, dan bahan tambang", "D. Keahlian kewirausahaan dan organisasi"],
+                answer: "C. Tanah, air, dan bahan tambang"
+            },
+            {
+                question: "Sebuah perusahaan tekstil membeli kapas sebagai bahan baku. Kegiatan ini termasuk dalam kegiatan...",
+                options: ["A. Konsumsi akhir", "B. Konsumsi perantara (produksi)", "C. Distribusi langsung", "D. Investasi"],
+                answer: "B. Konsumsi perantara (produksi)"
+            },
+            {
+                question: "Agen distribusi yang menyalurkan barang dari produsen ke pengecer tanpa menjual langsung ke konsumen akhir disebut...",
+                options: ["A. Pengecer", "B. Konsumen", "C. Grosir (Wholesaler)", "D. Broker"],
+                answer: "C. Grosir (Wholesaler)"
+            },
+            {
+                question: "Pernyataan yang benar mengenai Prinsip Ekonomi adalah...",
+                options: ["A. Mendapatkan hasil sebesar-besarnya dengan pengorbanan sebesar-besarnya", "B. Mendapatkan hasil sebesar-besarnya dengan pengorbanan sekecil-kecilnya", "C. Pengorbanan yang dilakukan tidak sebanding dengan hasil yang didapatkan", "D. Melakukan segala tindakan tanpa mempertimbangkan biaya"],
+                answer: "B. Mendapatkan hasil sebesar-besarnya dengan pengorbanan sekecil-kecilnya"
+            },
+            {
+                question: "Apabila harga suatu barang naik, maka jumlah barang yang ditawarkan cenderung...",
+                options: ["A. Tetap", "B. Berkurang", "C. Bertambah", "D. Tidak menentu"],
+                answer: "C. Bertambah"
+            },
+            {
+                question: "Dalam model ekonomi tiga sektor, sektor yang ditambahkan selain RTK dan RTP adalah...",
+                options: ["A. Masyarakat Luar Negeri", "B. Lembaga Keuangan", "C. Pemerintah", "D. Organisasi Non-Profit"],
+                answer: "C. Pemerintah"
+            },
+            {
+                question: "Biaya yang harus dikorbankan untuk mendapatkan pilihan terbaik lainnya (alternatif terbaik) disebut...",
+                options: ["A. Biaya Tetap (Fixed Cost)", "B. Biaya Variabel (Variable Cost)", "C. Biaya Peluang (Opportunity Cost)", "D. Biaya Total (Total Cost)"],
+                answer: "C. Biaya Peluang (Opportunity Cost)"
+            },
+            {
+                question: "Contoh kegiatan produksi jasa adalah...",
+                options: ["A. Petani menanam padi", "B. Tukang roti membuat kue", "C. Guru mengajar di kelas", "D. Nelayan menangkap ikan"],
+                answer: "C. Guru mengajar di kelas"
+            },
+             {
+                question: "Orang atau lembaga yang bertugas mengumpulkan barang dari produsen dan menjualnya ke pedagang besar atau pengecer disebut...",
+                options: ["A. Broker", "B. Eksportir", "C. Konsumen", "D. Perantara Dagang (Middleman)"],
+                answer: "D. Perantara Dagang (Middleman)"
+            },
+            {
+                question: "Sikap yang mendasari konsumen dalam melakukan pembelian barang atau jasa disebut...",
+                options: ["A. Prinsip Produksi", "B. Rasionalitas Konsumen", "C. Efisiensi Distribusi", "D. Motif Sosial"],
+                answer: "B. Rasionalitas Konsumen"
+            },
+            {
+                question: "Apabila permintaan suatu barang lebih besar daripada penawarannya, maka kondisi yang mungkin terjadi di pasar adalah...",
+                options: ["A. Surplus (kelebihan penawaran)", "B. Defisit (kekurangan permintaan)", "C. Kelangkaan dan harga cenderung naik", "D. Harga cenderung stabil di titik ekuilibrium"],
+                answer: "C. Kelangkaan dan harga cenderung naik"
+            },
+            {
+                question: "Kegiatan peningkatan kemampuan dan keahlian tenaga kerja termasuk investasi pada faktor produksi...",
+                options: ["A. Alam", "B. Modal", "C. Tenaga Kerja (SDM)", "D. Kewirausahaan"],
+                answer: "C. Tenaga Kerja (SDM)"
+            },
+            {
+                question: "Pilihan jawaban (A, B, C, D) yang disediakan dalam setiap soal kuis ini merupakan salah satu bentuk...",
+                options: ["A. Kegiatan Produksi", "B. Kegiatan Konsumsi", "C. Kegiatan Distribusi", "D. Proses Evaluasi"],
+                answer: "D. Proses Evaluasi"
+            }
+        ];
+
+        // 2. VARIABEL GLOBAL
+        let currentQuestionIndex = 0; // Indeks soal yang sedang ditampilkan (0 hingga 24)
+        let userAnswers = new Array(quizData.length).fill(null); // Array untuk menyimpan jawaban pengguna (null jika belum dijawab)
+
+        // 3. DOM ELEMENTS
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultScreen = document.getElementById('result-screen');
+        const questionCard = document.getElementById('question-card');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const currentQIndexDisplay = document.getElementById('current-q-index');
+        const totalQCountDisplay = document.getElementById('total-q-count');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const scoreDisplay = document.getElementById('score-display');
+        const scoreComment = document.getElementById('score-comment');
+
+        // Mengatur total soal di awal
+        totalQCountDisplay.textContent = quizData.length;
+
+        // 4. FUNGSI UTAMA: MENAMPILKAN SOAL
+        function displayQuestion() {
+            // Animasi: Fade out konten lama
+            questionCard.classList.remove('fade-in');
+            questionCard.classList.add('fade-out');
+
+            // Timeout agar transisi terlihat
+            setTimeout(() => {
+                const q = quizData[currentQuestionIndex];
+                
+                // Update teks pertanyaan dan indeks
+                questionText.textContent = q.question;
+                currentQIndexDisplay.textContent = currentQuestionIndex + 1;
+                
+                // Reset dan buat opsi jawaban
+                optionsContainer.innerHTML = '';
+                q.options.forEach((option, index) => {
+                    const optionId = `q${currentQuestionIndex}-opt${index}`;
+                    
+                    const input = document.createElement('input');
+                    input.type = 'radio';
+                    input.id = optionId;
+                    input.name = `question-${currentQuestionIndex}`;
+                    input.value = option;
+                    input.onchange = () => saveAnswer(option); // Simpan jawaban saat dipilih
+
+                    const label = document.createElement('label');
+                    label.setAttribute('for', optionId);
+                    label.textContent = option;
+
+                    // Cek jika jawaban sudah pernah dipilih, centang radio button
+                    if (userAnswers[currentQuestionIndex] === option) {
+                        input.checked = true;
+                    }
+
+                    optionsContainer.appendChild(input);
+                    optionsContainer.appendChild(label);
+                });
+
+                // Update status tombol
+                updateNavigationButtons();
+                
+                // Animasi: Fade in konten baru
+                questionCard.classList.remove('fade-out');
+                questionCard.classList.add('fade-in');
+
+            }, 300); // Durasi sesuai dengan --transition-speed CSS
+        }
+
+        // 5. FUNGSI: SIMPAN JAWABAN PENGGUNA
+        function saveAnswer(selectedOption) {
+            userAnswers[currentQuestionIndex] = selectedOption;
+            updateNavigationButtons(); // Agar tombol 'Selanjutnya' bisa berubah jika ini adalah soal terakhir
+        }
+
+        // 6. FUNGSI: UPDATE TOMBOL NAVIGASI
+        function updateNavigationButtons() {
+            // Tombol "Sebelumnya"
+            prevBtn.disabled = currentQuestionIndex === 0;
+
+            // Tombol "Selanjutnya"
+            if (currentQuestionIndex < quizData.length - 1) {
+                nextBtn.textContent = 'Selanjutnya →';
+                nextBtn.disabled = false; // Selalu aktifkan agar pengguna bisa melewati soal
+            } else {
+                // Soal terakhir
+                nextBtn.textContent = 'Selesai & Lihat Hasil';
+                // Aktifkan jika sudah dijawab, namun tetap aktif secara default untuk mempermudah, 
+                // kuis profesional biasanya memaksa pengguna menjawab, tapi ini agar fleksibel
+                nextBtn.disabled = false;
+            }
+        }
+
+        // 7. FUNGSI: NAVIGASI KE SOAL BERIKUTNYA
+        function nextQuestion() {
+            if (currentQuestionIndex < quizData.length - 1) {
+                currentQuestionIndex++;
+                displayQuestion();
+            } else {
+                // Soal terakhir, hitung skor dan tampilkan hasil
+                showResult();
+            }
+        }
+
+        // 8. FUNGSI: NAVIGASI KE SOAL SEBELUMNYA
+        function previousQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                displayQuestion();
+            }
+        }
+
+        // 9. FUNGSI: HITUNG SKOR DAN TAMPILKAN HASIL
+        function showResult() {
+            let score = 0;
+            
+            // Loop melalui semua jawaban pengguna dan bandingkan dengan kunci jawaban
+            for (let i = 0; i < quizData.length; i++) {
+                if (userAnswers[i] === quizData[i].answer) {
+                    score++;
+                }
+            }
+
+            // Tampilkan layar hasil
+            quizScreen.style.display = 'none';
+            resultScreen.style.display = 'block';
+            
+            // Tampilkan skor
+            scoreDisplay.innerHTML = `${score} / ${quizData.length}`;
+
+            // Tambahkan komentar berdasarkan skor
+            let comment = '';
+            const percentage = (score / quizData.length) * 100;
+            
+            if (percentage >= 80) {
+                comment = 'Luar biasa! Pemahaman Anda tentang Kegiatan Ekonomi sangat baik. 🎉';
+            } else if (percentage >= 60) {
+                comment = 'Bagus! Anda memiliki pemahaman yang solid, terus tingkatkan. 👍';
+            } else if (percentage >= 40) {
+                comment = 'Cukup baik. Perlu pengulangan dan pendalaman materi lagi. 🤔';
+            } else {
+                comment = 'Tetap semangat! Perlu belajar lebih giat lagi tentang topik ini. 💪';
+            }
+
+            scoreComment.textContent = comment;
+        }
+
+        // Hubungkan fungsi navigasi ke tombol
+        prevBtn.onclick = previousQuestion;
+
+        // 10. INISIALISASI APLIKASI
+        displayQuestion();
+    </script>
+</body>
+</html>
